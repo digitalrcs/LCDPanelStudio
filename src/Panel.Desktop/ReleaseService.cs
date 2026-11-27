@@ -16,7 +16,7 @@ public static class ReleaseService
     public const string Repository="https://github.com/digitalrcs/LCDPanelStudio";
     const string Api="https://api.github.com/repos/digitalrcs/LCDPanelStudio/releases/";
     static readonly HttpClient Http=CreateClient();
-    static HttpClient CreateClient() {var client=new HttpClient {Timeout=TimeSpan.FromMinutes(10)};client.DefaultRequestHeaders.UserAgent.ParseAdd("LCDPanelStudio/0.4.1");return client;}
+    static HttpClient CreateClient() {var client=new HttpClient {Timeout=TimeSpan.FromMinutes(10)};client.DefaultRequestHeaders.UserAgent.ParseAdd("LCDPanelStudio/0.5.0");return client;}
     public static Version CurrentVersion=>typeof(ReleaseService).Assembly.GetName().Version??new Version(0,0,0);
     public static Version? ParseStableVersion(string tag)=>Regex.IsMatch(tag,@"^v?\d+\.\d+\.\d+$")&&Version.TryParse(tag.TrimStart('v'),out var version)?new Version(version.Major,version.Minor,version.Build,0):null;
     public static AppRelease ParseRelease(string json)

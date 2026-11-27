@@ -5,6 +5,43 @@ using Windows.Storage.Streams;
 using System.Collections.Concurrent;
 using Panel.Core;
 
+if(args.Length>1 && args[1]=="delete-all-slots") {
+    using var client=new PanelClient();client.Log+=Console.WriteLine;
+    await client.ConnectAsync(Convert.ToUInt64(args[0],16));
+    var ids=Enumerable.Range(0,90).Select(i=>(byte)i).ToArray();
+    await client.SendAsync(ProgramSlots.Delete(ids));
+    var slots=await client.ReadSlotsAsync(ids);
+    Console.WriteLine($"DELETE VERIFIED: {slots.Count(s=>s.State==SlotState.Empty)} empty, {slots.Count(s=>s.State==SlotState.Occupied)} occupied, {slots.Count(s=>s.State==SlotState.Unknown)} unknown");
+    if(slots.Any(s=>s.State!=SlotState.Empty))throw new Exception("Not all slots verified empty");
+    return;
+}
+if(args.Length>1 && args[1]=="slot-cycle-test") {
+    using var client=new PanelClient();client.Log+=Console.WriteLine;
+    await client.ConnectAsync(Convert.ToUInt64(args[0],16));
+    var info=client.Info!;var rgb=new byte[info.Width*info.Height*3];
+    for(int y=0;y<info.Height;y++)for(int x=0;x<info.Width;x++)rgb[(y*info.Width+x)*3+Math.Min(2,x*3/info.Width)]=90;
+    await client.UploadAsync(ContentEncoder.Program(ContentEncoder.Raster(info.Width,info.Height,[rgb]),info.Width,info.Height,0,false));
+    var saved=(await client.ReadSlotsAsync([0])).Single();
+    Console.WriteLine("AFTER SAVE: "+saved);
+    if(saved.State!=SlotState.Occupied)throw new Exception("Saved slot not occupied");
+    await client.SendAsync(ProgramSlots.Delete([0]));
+    var deleted=(await client.ReadSlotsAsync([0])).Single();
+    Console.WriteLine("AFTER DELETE: "+deleted);
+    if(deleted.State!=SlotState.Empty)throw new Exception("Deleted slot not empty");
+    return;
+}
+
+if(args.Length>1 && args[1]=="slots") {
+    using var client=new PanelClient();client.Log+=Console.WriteLine;
+    await client.ConnectAsync(Convert.ToUInt64(args[0],16));
+    for(int start=0;start<90;start+=10) {
+        var ids=Enumerable.Range(start,10).Select(i=>(byte)i).ToArray();
+        var reply=await client.SendAsync(Protocol.Tlv(53,ids),3);
+        Console.WriteLine("SLOTS "+start+" "+Convert.ToHexString(reply));
+    }
+    return;
+}
+
 if(args.Length>2 && (args[1]=="asset"||args[1]=="store")) {
     using var client=new PanelClient();client.Log+=Console.WriteLine;
     await client.ConnectAsync(Convert.ToUInt64(args[0],16));

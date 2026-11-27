@@ -18,6 +18,22 @@ internal static class Program
             try {Console.WriteLine($"Verified artwork archive: {ArtworkPack.Install(args[1],root)} assets");}
             finally {if(Directory.Exists(root))Directory.Delete(root,true);}return;
         }
+        Check("stored slots distinguish empty, occupied and unknown",()=>{
+            byte[] records=[0,..new byte[20],60,..Enumerable.Repeat((byte)1,20),89,..Enumerable.Repeat((byte)255,20)];
+            var states=ProgramSlots.Parse(records,[0,60,89,5]);
+            Assert(states[0].State==SlotState.Empty&&states[1].State==SlotState.Occupied&&states[2].State==SlotState.Unknown&&states[3].State==SlotState.Unknown);
+            Assert(ProgramSlots.Parse([], [0]).Single().State==SlotState.Unknown);
+            Throws(()=>ProgramSlots.Parse([0,1],[0]));
+            Throws(()=>ProgramSlots.Parse([0,..new byte[20],0,..new byte[20]],[0]));
+            Throws(()=>ProgramSlots.Parse([1,..new byte[20]],[0]));
+        });
+        Check("slot deletion targets only requested numbered programs",()=>{
+            Assert(ProgramSlots.Delete([0]).SequenceEqual(new byte[]{8,2,0,0}));
+            Assert(ProgramSlots.Delete([89]).SequenceEqual(new byte[]{8,2,0,89}));
+            var all=ProgramSlots.Delete(Enumerable.Range(0,90).Select(i=>(byte)i));
+            Assert(all.SequenceEqual(new byte[]{8,91,0}.Concat(Enumerable.Range(0,90).Select(i=>(byte)i))));
+            Throws(()=>ProgramSlots.Delete([]));Throws(()=>ProgramSlots.Delete([90]));Throws(()=>ProgramSlots.Delete([255]));Throws(()=>ProgramSlots.Delete([0,0]));
+        });
         DownloadChecks.Run(Check,(ok,message)=>Assert(ok,message));
         if(args.FirstOrDefault()=="--asset"&&args.Length==2) {
             var art=RenderService.Media(args[1],96,20,0,false);var original=File.ReadAllBytes(args[1]);

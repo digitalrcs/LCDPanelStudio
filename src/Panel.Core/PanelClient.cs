@@ -118,6 +118,17 @@ public sealed class PanelClient : IDisposable
         var fields=Protocol.ReadTlvs(response.AsSpan(10,response.Length-10-trailer));
         return fields.FirstOrDefault(x=>x.Tag==tag).Value??throw new IOException($"Panel did not return field {tag}.");
     }
+    public async Task<IReadOnlyList<ProgramSlot>> ReadSlotsAsync(IEnumerable<byte> slots,CancellationToken ct=default) {
+        var ids=ProgramSlots.ValidateIds(slots);var result=new List<ProgramSlot>();
+        foreach(var batch in ids.Chunk(10)) {
+            var reply=await SendAsync(Protocol.Tlv(53,batch),3,ct);
+            int trailer=(reply[8]&128)!=0?2:0;
+            var fields=Protocol.ReadTlvs(reply.AsSpan(10,reply.Length-10-trailer)).Where(f=>f.Tag==53).ToArray();
+            if(fields.Length!=1)throw new IOException("Panel did not return stored-program details.");
+            result.AddRange(ProgramSlots.Parse(fields[0].Value,batch));
+        }
+        return result;
+    }
     public async Task RefreshAsync(CancellationToken ct=default)
     {
         string id=Encoding.ASCII.GetString(await QueryAsync(10,ct));

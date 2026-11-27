@@ -15,6 +15,13 @@
     <Button Content="Connect" Click="Connect" Style="{StaticResource Primary}" Margin="0,10,0,8"/>
     <Button Content="Disconnect" Click="Disconnect" Margin="0,0,0,12"/>
     <Separator Background="#31445D" Margin="0,6,0,6"/>
+    <TextBlock Text="Upload destination" Style="{StaticResource Label}"/>
+    <ComboBox x:Name="Slot" AutomationProperties.Name="Program slot" SelectionChanged="SlotChanged"/>
+    <CheckBox x:Name="Temporary" Content="Temporary preview" IsChecked="True"/>
+    <TextBlock Text="Preview uses a separate slot. Save to a numbered slot to replace only that program." Foreground="{StaticResource Muted}" FontSize="11"/>
+    <TextBlock x:Name="SlotDetail" Text="Connect to read stored programs." FontSize="11" Foreground="{StaticResource Muted}" Margin="0,8,0,8"/>
+    <Button Content="Refresh slot status" Click="RefreshSlots"/>
+    <WrapPanel><Button Content="Delete slot" Click="DeleteSlot"/><Button Content="Delete all 90 slots…" Click="DeleteAllSlots"/></WrapPanel>
     <TextBlock Text="Brightness" Style="{StaticResource Label}"/>
     <Slider x:Name="Brightness" Minimum="1" Maximum="15" Value="15" TickFrequency="1" IsSnapToTickEnabled="True" AutomationProperties.Name="Brightness"/>
     <Button Content="Apply brightness" Click="ApplyBrightness" Margin="0,8,0,8"/>
@@ -22,10 +29,6 @@
     <TextBlock Text="Orientation" Style="{StaticResource Label}"/>
     <ComboBox x:Name="Rotation" SelectedIndex="0"><ComboBoxItem Content="Normal"/><ComboBoxItem Content="90°"/><ComboBoxItem Content="180°"/><ComboBoxItem Content="270°"/></ComboBox>
     <Button Content="Apply rotation" Click="Rotate" Margin="0,8,0,8"/>
-    <TextBlock Text="Upload destination" Style="{StaticResource Label}"/>
-    <ComboBox x:Name="Slot" AutomationProperties.Name="Program slot"/>
-    <CheckBox x:Name="Temporary" Content="Temporary preview" IsChecked="True"/>
-    <TextBlock Text="Preview uses a separate slot. Save to a numbered slot to replace only that program." Foreground="{StaticResource Muted}" FontSize="11"/>
     <TextBlock Text="Device playback" Style="{StaticResource Label}"/>
     <WrapPanel><Button Content="Play slot" Click="PlaySlot"/><Button Content="Play all" Click="PlayAll"/></WrapPanel>
     <WrapPanel><Button Content="Pause" Click="PausePlayback"/><Button Content="Resume" Click="ResumePlayback"/></WrapPanel>

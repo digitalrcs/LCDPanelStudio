@@ -10,7 +10,7 @@ An independent, English-language Windows 11 controller for compatible Bluetooth 
 
 ## Run
 
-Download and run [LCDPanelStudio-Setup-0.4.1.exe](https://github.com/digitalrcs/LCDPanelStudio/releases/download/v0.4.1/LCDPanelStudio-Setup-0.4.1.exe) to install for the current Windows user. The installer includes the .NET runtime, adds a Start menu shortcut, and offers an optional desktop shortcut. Uninstall through Windows Settings → Apps. Upgrading or uninstalling preserves your artwork library and saved projects. The installer is currently unsigned.
+Download and run [LCDPanelStudio-Setup-0.5.0.exe](https://github.com/digitalrcs/LCDPanelStudio/releases/download/v0.5.0/LCDPanelStudio-Setup-0.5.0.exe) to install for the current Windows user. The installer includes the .NET runtime, adds a Start menu shortcut, and offers an optional desktop shortcut. Uninstall through Windows Settings → Apps. Upgrading or uninstalling preserves your artwork library and saved projects. The installer is currently unsigned.
 
 ### Windows security warning
 
@@ -42,6 +42,16 @@ The PC needs a functioning Bluetooth Low Energy adapter. USB-C can remain connec
 6. Use **Play slot**, **Play all**, or the **Playlist** tab to choose playback.
 
 Temporary previews use the dedicated preview program and request 65,535 playback cycles. Another display mode or a power cycle can end a preview. Panel-sized animated GIFs are uploaded unchanged, preserving their original compression, colors, and timing. The former arbitrary 60 KB preview restriction has been removed; the protocol encoder retains an 8 MB resource bound. Actual device capacity and transfer reliability depend on firmware and Bluetooth.
+
+## Stored program slots
+
+The app exposes **90 numbered storage slots**. A saved upload replaces the selected slot; an empty slot does not need to be deleted first. **Temporary preview** uses a separate reserved preview program and does not save into the numbered destination.
+
+On connection, the app reads stored-program keys from the panel. The destination list shows **● Occupied**, **○ Empty**, or **? Unknown**. Selecting a destination refreshes that slot; **Refresh slot status** checks all 90. Status includes its last-check time and is cleared when disconnected. The playlist is a playback selection, not an inventory of stored data.
+
+The available protocol reports program identifiers/occupancy, not downloadable image or GIF bytes. Selecting a slot shows its status; **Play slot** displays its contents on the physical panel. Existing panel artwork cannot be backed up or previewed in the Windows editor through this query.
+
+**Delete slot** permanently removes the selected saved program. **Delete all 90 slots…** targets numbered slots 1–90, including preloaded artwork in those slots. Both require confirmation, default to No, and query the panel afterward to verify the slots are empty. They do not format storage or target firmware, settings, or other reserved programs. Deletion cannot be undone; files in your PC artwork library are kept. An interrupted deletion may be partial—refresh before proceeding.
 
 ## Features
 

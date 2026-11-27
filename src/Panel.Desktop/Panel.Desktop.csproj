@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>WinExe</OutputType><UseWPF>true</UseWPF><UseWindowsForms>true</UseWindowsForms><ImplicitUsings>disable</ImplicitUsings><AssemblyName>LCDPanelStudio</AssemblyName><Version>0.4.1</Version><Company>DigitalRCS.com</Company><Product>LCD Panel Studio</Product><ApplicationIcon>Assets/DigitalRCS.ico</ApplicationIcon><ApplicationManifest>app.manifest</ApplicationManifest></PropertyGroup>
+  <PropertyGroup><OutputType>WinExe</OutputType><UseWPF>true</UseWPF><UseWindowsForms>true</UseWindowsForms><ImplicitUsings>disable</ImplicitUsings><AssemblyName>LCDPanelStudio</AssemblyName><Version>0.5.0</Version><Company>DigitalRCS.com</Company><Product>LCD Panel Studio</Product><ApplicationIcon>Assets/DigitalRCS.ico</ApplicationIcon><ApplicationManifest>app.manifest</ApplicationManifest></PropertyGroup>
   <ItemGroup><ProjectReference Include="../Panel.Core/Panel.Core.csproj" /></ItemGroup>
   <!-- Windows Forms is referenced only for GDI+ image decoding. WPF owns DPI initialization. -->
   <PropertyGroup><NoWarn>$(NoWarn);WFO0003</NoWarn></PropertyGroup>

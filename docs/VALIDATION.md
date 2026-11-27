@@ -61,3 +61,12 @@ This supersedes v0.4.0's early AppMutex check, which raced with application shut
 
 Local LM Studio supplied a bounded rewrite of download/update messages. Its wording was reviewed and slightly revised; the application behavior was verified with automated checks and the live native UI.
 
+
+## Stored program management — v0.5.0
+
+Read-only queries of all 90 numbered slots initially reported 16 occupied and 74 empty. With explicit user authorization, the numbered slots were deleted using tag 8 with an explicit list of IDs 0–89. Readback verified 90 empty, zero occupied, zero unknown. A saved color image in slot 1 then changed its state to occupied; deleting that slot changed it back to empty. No format or factory-reset command was used.
+
+Twenty-two automated checks pass, including empty/occupied/unknown parsing, missing records, malformed or duplicate records, unrequested IDs, and exact single/bulk deletion command bytes. The original client's zero-key empty sentinel was confirmed on hardware; all-FF keys remain unknown conservatively. Local LM Studio drafted bounded test suggestions; these were revised against the source and hardware responses, then implemented and run locally.
+
+Image/GIF byte readback is not implemented or established by the observed protocol. Slot selection reports occupancy; Play slot uses the physical screen. The playlist is not used as a storage inventory.
+

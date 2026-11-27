@@ -33,13 +33,13 @@ public partial class MainWindow : Window
     public MainWindow() {
         InitializeComponent();
         FontChoice.ItemsSource=new[]{"Segoe UI","Arial","Consolas","Verdana","Tahoma","Impact","Courier New"};FontChoice.SelectedItem="Consolas";
-        Slot.ItemsSource=Enumerable.Range(1,90).Select(n=>$"Program {n}").ToArray();Slot.SelectedIndex=60;
+        Slot.ItemsSource=slotStates;Slot.SelectedIndex=60;
         previewTimer.Tick+=(_,_)=>AdvancePreview();
         editTimer.Tick+=(_,_)=> {editTimer.Stop();UpdatePreview();};
         client.Log+=line=>Dispatcher.BeginInvoke(()=>AppendLog(line));
-        client.Disconnected+=()=>Dispatcher.BeginInvoke(()=> {ConnectionLabel.Text="Disconnected";Status.Text="Panel disconnected. Check power and reconnect.";});
+        client.Disconnected+=()=>Dispatcher.BeginInvoke(()=> {ForgetSlots();ConnectionLabel.Text="Disconnected";Status.Text="Panel disconnected. Check power and reconnect.";});
         ready=true;UpdatePreview();ReloadLibrary(null,null);Loaded+=StartOnlineServices;
-        AppendLog("LCD Panel Studio 0.4.1 — Windows Bluetooth controller");
+        AppendLog("LCD Panel Studio 0.5.0 — Windows Bluetooth controller");
     }
     void AppendLog(string line) {
         log.AppendLine($"{DateTime.Now:HH:mm:ss}  {line}");
@@ -68,8 +68,9 @@ public partial class MainWindow : Window
         ConnectionLabel.Text=client.Name;DeviceDetail.Text=$"{width} × {height} pixels\n{info.Identity.Split(',').ElementAtOrDefault(2)}\nBluetooth connected";
         SizeLabel.Text=$"{width} × {height} pixels · connected";Brightness.Value=info.Brightness;
         UpdatePreview();
+        await ReadSlotsSafely(ct);
     });
-    void Disconnect(object sender,RoutedEventArgs e) {client.Dispose();ConnectionLabel.Text="Not connected";DeviceDetail.Text="Scan and connect when you’re ready.";SizeLabel.Text=$"{width} × {height} pixels · offline";Status.Text="Disconnected. You can keep editing offline.";}
+    void Disconnect(object sender,RoutedEventArgs e) {client.Dispose();ForgetSlots();ConnectionLabel.Text="Not connected";DeviceDetail.Text="Scan and connect when you’re ready.";SizeLabel.Text=$"{width} × {height} pixels · offline";Status.Text="Disconnected. You can keep editing offline.";}
     void Cancel(object sender,RoutedEventArgs e)=>operation?.Cancel();
     int Number(string text,int min,int max,string label) {if(!int.TryParse(text,out int value)||value<min||value>max)throw new ArgumentException($"{label} must be between {min} and {max}.");return value;}
     byte SelectedSlot=>(byte)Math.Max(0,Slot.SelectedIndex);
@@ -94,7 +95,7 @@ public partial class MainWindow : Window
         if(slots.Length==0||slots.Length>90)throw new ArgumentException("Enter between 1 and 90 program slots.");
         await client.SendAsync(Protocol.Tlv(54,[2,0,..slots]),2,ct);PlaylistStatus.Text="Playlist accepted by the panel.";
     });
-    async void ReadPlaylist(object s,RoutedEventArgs e)=>await Run("Reading playlist",async ct=> {var result=await client.QueryAsync(54,ct);PlaylistStatus.Text=result.Length>2?"Programs present: "+string.Join(", ",result.Skip(2).Select(x=>x+1)):"No programs reported.";});
+    async void ReadPlaylist(object s,RoutedEventArgs e)=>await Run("Reading playlist",async ct=> {var result=await client.QueryAsync(54,ct);PlaylistStatus.Text=result.Length>2?"Playlist entries (not a storage inventory): "+string.Join(", ",result.Skip(2).Select(x=>x+1)):"No playlist entries reported. Use Refresh slot status to inspect storage.";});
     void ContentChanged(object s,RoutedEventArgs e) {if(!ready)return;editTimer.Stop();editTimer.Start();}
     void TabChanged(object s,SelectionChangedEventArgs e) {if(!ready||e.Source!=EditorTabs)return;PreviewPanel.Visibility=EditorTabs.SelectedIndex==6?Visibility.Collapsed:Visibility.Visible;UpdatePreview();}
     void UpdatePreview() {
@@ -127,7 +128,9 @@ public partial class MainWindow : Window
         var resource=art.Resource();
         AppendLog(art.UsesOriginalGif?"Using original panel-sized GIF without re-encoding.":"Encoding artwork for panel dimensions.");
         AppendLog($"Uploading {art.Frames.Count} frame(s), {resource.Length:N0} bytes; {(Temporary.IsChecked==true?"temporary preview":"program "+(SelectedSlot+1))}");
+        if(Temporary.IsChecked!=true)ForgetSlots();
         await client.UploadAsync(ContentEncoder.Program(resource,width,height,SelectedSlot,Temporary.IsChecked==true,stay:art.Frames.Count>1?(byte)0:(byte)3),new Progress<double>(p=>Progress.Value=p*100),ct);
+        if(Temporary.IsChecked!=true)await ReadSlotsSafely(ct,[SelectedSlot]);
     });
     void DrawStart(object s,MouseButtonEventArgs e) {if(EditorTabs.SelectedIndex!=2||operation!=null)return;undo.Push((byte[])canvas.Clone());if(undo.Count>30){var keep=undo.Take(30).Reverse().ToArray();undo.Clear();foreach(var a in keep)undo.Push(a);}drawing=true;Preview.CaptureMouse();Paint(e.GetPosition(Preview));}
     void DrawMove(object s,MouseEventArgs e) {if(drawing&&e.LeftButton==MouseButtonState.Pressed)Paint(e.GetPosition(Preview));}
