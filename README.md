@@ -12,6 +12,22 @@ An independent, English-language Windows 11 controller for compatible Bluetooth 
 
 Download and run [LCDPanelStudio-Setup-0.4.1.exe](https://github.com/digitalrcs/LCDPanelStudio/releases/download/v0.4.1/LCDPanelStudio-Setup-0.4.1.exe) to install for the current Windows user. The installer includes the .NET runtime, adds a Start menu shortcut, and offers an optional desktop shortcut. Uninstall through Windows Settings → Apps. Upgrading or uninstalling preserves your artwork library and saved projects. The installer is currently unsigned.
 
+### Windows security warning
+
+LCD Panel Studio is independently developed by DigitalRCS.com and is currently **unsigned**. Windows may display **“Windows protected your PC”** or identify the publisher as **“Unknown publisher”** because the download has no verified signing certificate or established reputation. Independent development alone is not the cause of the warning.
+
+If you downloaded the installer from this project's [official GitHub releases](https://github.com/digitalrcs/LCDPanelStudio/releases) and trust it:
+
+1. On the **Windows protected your PC** screen, click **More info**.
+2. Confirm the file name matches the LCD Panel Studio installer you downloaded.
+3. Click **Run anyway** to continue installation.
+
+You can compare the download's SHA-256 with `SHA256SUMS.txt` on the same release page. This verifies that the file matches the published download; it is not a security certification. These steps apply to an unrecognized-app warning, not an antivirus malware detection. If **Run anyway** is unavailable, Smart App Control or your organization's policy may block the app; contact your administrator on a managed PC. You do not need to disable antivirus or SmartScreen globally.
+
+See [Microsoft's explanation of SmartScreen reputation](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation).
+
+### Start using the app
+
 The artwork collection is available to everyone as a separate GitHub download. In the app, open **Artwork library → Download artwork**. No account is needed; the downloaded collection works offline. Your existing local artwork remains preserved.
 
 Open `artifacts/LCDPanelStudio-win-x64/LCDPanelStudio.exe`, or use the `LCD Panel Studio.lnk` shortcut in this folder. The portable distribution includes the .NET runtime: extract the entire ZIP before launching. No Android phone, account, administrator privileges, or vendor server is needed for normal editing and panel control. Internet access is used for GitHub artwork downloads and update checks.
