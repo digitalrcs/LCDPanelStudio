@@ -4,7 +4,16 @@
 
 **A Windows replacement for the LOY app.** LCD Panel Studio by [DigitalRCS.com](https://digitalrcs.com) lets you create and send images, GIFs, text, and animations to compatible Bluetooth panels directly from a Windows 11 PC. It is an independent application, not affiliated with or endorsed by the original app's developer.
 
-This project is Windows-only. An Android version is planned as a separate project and is not included here.
+## Choose your platform
+
+| Platform | Project | Downloads |
+| --- | --- | --- |
+| **Windows 11 PC** | **[LCD Panel Studio for Windows](https://github.com/digitalrcs/LCDPanelStudio)** — this repository | [Windows installer / portable releases](https://github.com/digitalrcs/LCDPanelStudio/releases) |
+| **Android phone / tablet** | [LCD Panel Studio Android](https://github.com/digitalrcs/LCDPanelStudioAndroid) | [Android APK releases](https://github.com/digitalrcs/LCDPanelStudioAndroid/releases) |
+
+The Android app is a separate native application for programming compatible panels directly from a phone. Its first release is a preview; Android-to-panel transfers still need physical-phone validation. Only one app should connect to a panel at a time. PNG and panel-sized GIF files can be shared; Windows `.lcdpanel` projects and Android saved designs are not interchangeable.
+
+This repository contains the Windows application.
 
 An independent, English-language Windows 11 controller for compatible Bluetooth LED panels. Built and tested against a ZCCHESONG PBT-3C026-m7-2, with a 96 × 20 pixel display and V2.9.0 firmware.
 
