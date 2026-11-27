@@ -70,3 +70,6 @@ Twenty-two automated checks pass, including empty/occupied/unknown parsing, miss
 
 Image/GIF byte readback is not implemented or established by the observed protocol. Slot selection reports occupancy; Play slot uses the physical screen. The playlist is not used as a storage inventory.
 
+
+The native v0.5.0 UI reconnected after a panel power cycle, displayed Program 61 as Empty, and refreshed Program 1 to Empty when selected. The installed application was upgraded to 0.5.0, reopened successfully, and its DLL hash matched the release build. Public installer/portable/checksum assets were verified against GitHub digests.
+
