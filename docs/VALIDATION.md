@@ -52,3 +52,12 @@ Local LM Studio drafted four regression cases; suggestions were adapted to execu
 ## GitHub downloads and updates — v0.4.0
 
 Twenty automated checks pass, including stable-version ordering, release asset validation, checksum rejection, archive path traversal rejection, cancellation, and atomic artwork activation. The complete 843-item archive passed extraction and per-file checksum validation in an isolated temporary library. Existing library folders are preserved. The native application downloaded the public GitHub pack successfully, activated all 843 assets, and left the original manifest hash unchanged. The Updates dialog successfully queried GitHub and rejected the older published application version. Installer handoff is covered by post-release smoke verification.
+
+## Published update verification — v0.4.1
+
+On November 27, 2026, the installed v0.4.0 application detected the public v0.4.1 release, downloaded and verified its installer, saved the current test design, closed, upgraded in place, and reopened automatically. The reopened editor displayed the original test text and the recovery success message. No extra close-app prompt appeared. The installed DLL hash matched the published build, the registered installation version was 0.4.1, and the previous artwork manifest hash was unchanged.
+
+This supersedes v0.4.0's early AppMutex check, which raced with application shutdown. Inno Setup retains its file-in-use handling. Public installer, portable ZIP, and checksum file digests matched local release artifacts. The updater was tested on this Windows PC, not a separate clean machine.
+
+Local LM Studio supplied a bounded rewrite of download/update messages. Its wording was reviewed and slightly revised; the application behavior was verified with automated checks and the live native UI.
+
