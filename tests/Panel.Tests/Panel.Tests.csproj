@@ -1,0 +1,1 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><UseWPF>true</UseWPF></PropertyGroup><ItemGroup><ProjectReference Include="../../src/Panel.Core/Panel.Core.csproj"/><ProjectReference Include="../../src/Panel.Desktop/Panel.Desktop.csproj"/></ItemGroup></Project>
