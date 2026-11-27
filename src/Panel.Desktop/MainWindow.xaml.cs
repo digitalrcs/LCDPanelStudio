@@ -38,8 +38,8 @@ public partial class MainWindow : Window
         editTimer.Tick+=(_,_)=> {editTimer.Stop();UpdatePreview();};
         client.Log+=line=>Dispatcher.BeginInvoke(()=>AppendLog(line));
         client.Disconnected+=()=>Dispatcher.BeginInvoke(()=> {ConnectionLabel.Text="Disconnected";Status.Text="Panel disconnected. Check power and reconnect.";});
-        ready=true;UpdatePreview();ReloadLibrary(null,null);
-        AppendLog("LCD Panel Studio 0.3.0 — Windows Bluetooth controller");
+        ready=true;UpdatePreview();ReloadLibrary(null,null);Loaded+=StartOnlineServices;
+        AppendLog("LCD Panel Studio 0.4.0 — Windows Bluetooth controller");
     }
     void AppendLog(string line) {
         log.AppendLine($"{DateTime.Now:HH:mm:ss}  {line}");
@@ -49,11 +49,11 @@ public partial class MainWindow : Window
     async Task Run(string action,Func<CancellationToken,Task> work) {
         if(operation!=null)return;
         operation=new();var ct=operation.Token;
-        ConnectionControls.IsEnabled=false;EditorTabs.IsEnabled=false;CancelButton.IsEnabled=true;Progress.Value=0;Status.Text=action;
+        UpdatesButton.IsEnabled=false;ConnectionControls.IsEnabled=false;EditorTabs.IsEnabled=false;CancelButton.IsEnabled=true;Progress.Value=0;Status.Text=action;
         try {await work(ct);Status.Text=$"{action} — complete.";}
         catch(OperationCanceledException) {Status.Text="Cancelled. A partially transferred design may need to be sent again.";AppendLog(Status.Text);}
         catch(Exception ex) {Status.Text=ex is TimeoutException?"The panel did not respond in time. Reconnect and try again.":ex.Message;AppendLog("ERROR: "+ex.Message);}
-        finally {operation.Dispose();operation=null;ConnectionControls.IsEnabled=true;EditorTabs.IsEnabled=true;CancelButton.IsEnabled=false;}
+        finally {operation.Dispose();operation=null;UpdatesButton.IsEnabled=true;ConnectionControls.IsEnabled=true;EditorTabs.IsEnabled=true;CancelButton.IsEnabled=false;}
     }
     async void Scan(object sender,RoutedEventArgs e)=>await Run("Scanning for nearby panels",async ct=> {
         DeviceList.ItemsSource=await PanelClient.ScanAsync(ct);DeviceList.SelectedIndex=0;
@@ -149,16 +149,23 @@ public partial class MainWindow : Window
     void SaveProject(object s,RoutedEventArgs e) {
         if(operation!=null)return;
         try {var dialog=new SaveFileDialog{Filter="LCD Panel project|*.lcdpanel",FileName="My panel design.lcdpanel"};if(dialog.ShowDialog()!=true)return;
-            if(mediaPath!=null && new FileInfo(mediaPath).Length>30_000_000)throw new ArgumentException("Artwork exceeds the 30 MB project limit.");
-            var data=new ProjectData {Width=width,Height=height,Text=Message.Text,Font=FontChoice.SelectedItem?.ToString()??"Consolas",Size=FontSizeBox.Text,Color=TextColor.Text,Background=BackgroundColor.Text,Bold=Bold.IsChecked==true,Scroll=ScrollText.IsChecked==true,Speed=(int)TextSpeed.Value,Tab=EditorTabs.SelectedIndex,Drawing=canvas,Media=mediaPath==null?null:File.ReadAllBytes(mediaPath),MediaExtension=Path.GetExtension(mediaPath??".png"),Fit=FitMode.SelectedIndex,PixelArt=PixelArt.IsChecked==true,Playlist=PlaylistSlots.Text};
+            var data=CaptureProject();
             var temporary=dialog.FileName+".tmp";File.WriteAllText(temporary,JsonSerializer.Serialize(data,new JsonSerializerOptions{WriteIndented=true}));File.Move(temporary,dialog.FileName,true);Status.Text="Project saved with embedded artwork.";
         }catch(Exception ex){Status.Text=ex.Message;}
+    }
+    ProjectData CaptureProject() {
+            if(mediaPath!=null && new FileInfo(mediaPath).Length>30_000_000)throw new ArgumentException("Artwork exceeds the 30 MB project limit.");
+            return new ProjectData {Width=width,Height=height,Text=Message.Text,Font=FontChoice.SelectedItem?.ToString()??"Consolas",Size=FontSizeBox.Text,Color=TextColor.Text,Background=BackgroundColor.Text,Bold=Bold.IsChecked==true,Scroll=ScrollText.IsChecked==true,Speed=(int)TextSpeed.Value,Tab=EditorTabs.SelectedIndex,Drawing=canvas,Media=mediaPath==null?null:File.ReadAllBytes(mediaPath),MediaExtension=Path.GetExtension(mediaPath??".png"),Fit=FitMode.SelectedIndex,PixelArt=PixelArt.IsChecked==true,Playlist=PlaylistSlots.Text};
     }
     void OpenProject(object s,RoutedEventArgs e) {
         if(operation!=null)return;
         try {var dialog=new OpenFileDialog{Filter="LCD Panel project|*.lcdpanel"};if(dialog.ShowDialog()!=true)return;
-            if(new FileInfo(dialog.FileName).Length>45_000_000)throw new ArgumentException("Project exceeds 45 MB.");
-            var data=JsonSerializer.Deserialize<ProjectData>(File.ReadAllText(dialog.FileName))??throw new InvalidDataException("Invalid project");
+            LoadProjectFile(dialog.FileName);
+        }catch(Exception ex){ready=true;Status.Text=ex.Message;}
+    }
+    void LoadProjectFile(string file) {
+            if(new FileInfo(file).Length>45_000_000)throw new ArgumentException("Project exceeds 45 MB.");
+            var data=JsonSerializer.Deserialize<ProjectData>(File.ReadAllText(file))??throw new InvalidDataException("Invalid project");
             if(data.Version!=1||data.Width<1||data.Width>512||data.Height<1||data.Height>512)throw new InvalidDataException("Unsupported project format or dimensions.");
             if(client.IsConnected&&(data.Width!=width||data.Height!=height))throw new InvalidDataException("This project has a different pixel size. Disconnect to edit it offline.");
             if(data.Drawing?.Length!=data.Width*data.Height*3)throw new InvalidDataException("Invalid drawing size.");
@@ -167,8 +174,7 @@ public partial class MainWindow : Window
             ready=false;width=data.Width;height=data.Height;canvas=data.Drawing;undo.Clear();Message.Text=data.Text;FontChoice.SelectedItem=data.Font;FontSizeBox.Text=data.Size;TextColor.Text=data.Color;BackgroundColor.Text=data.Background;Bold.IsChecked=data.Bold;ScrollText.IsChecked=data.Scroll;TextSpeed.Value=data.Speed;FitMode.SelectedIndex=Math.Clamp(data.Fit,0,2);PixelArt.IsChecked=data.PixelArt;PlaylistSlots.Text=data.Playlist;
             mediaPath=null;
             if(data.Media!=null) {var folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"LCDPanelStudio","Media");Directory.CreateDirectory(folder);mediaPath=Path.Combine(folder,Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(data.Media))+data.MediaExtension);File.WriteAllBytes(mediaPath,data.Media);}
-            EditorTabs.SelectedIndex=Math.Clamp(data.Tab,0,5);SizeLabel.Text=$"{width} × {height} pixels · {(client.IsConnected?"connected":"offline")}";ready=true;UpdatePreview();Status.Text="Project opened.";
-        }catch(Exception ex){ready=true;Status.Text=ex.Message;}
+            EditorTabs.SelectedIndex=Math.Clamp(data.Tab,0,6);PreviewPanel.Visibility=EditorTabs.SelectedIndex==6?Visibility.Collapsed:Visibility.Visible;SizeLabel.Text=$"{width} × {height} pixels · {(client.IsConnected?"connected":"offline")}";ready=true;UpdatePreview();Status.Text="Project opened.";
     }
     void SaveLog(object s,RoutedEventArgs e) {var dialog=new SaveFileDialog{Filter="Text log|*.txt",FileName="LCDPanel-diagnostics.txt"};if(dialog.ShowDialog()==true)File.WriteAllText(dialog.FileName,log.ToString());}
     void ShowHelp(object s,RoutedEventArgs e)=>MessageBox.Show("1. Power the panel by USB-C. Enable Bluetooth on this PC.\n2. Close any phone app connected to the panel. Scan, select, and connect.\n3. Create text, choose an image/GIF, or draw on the preview.\n4. Send with Temporary preview selected to try it without replacing a normal program.\n5. To keep a design, select a program slot and clear Temporary preview. Sending replaces that slot.\n6. Use Play slot, Play all, or Playlist to choose playback.\n\nProjects include artwork and can be saved locally. Clock and other device modes run without the PC. Temporary previews repeat up to 65,535 cycles or until another mode is selected/power is removed.\n\nIf a transfer fails, reconnect and send the whole design again. Cancellation stops further packets; it cannot roll back packets already accepted.\n\nThis is an independent Windows controller, not the manufacturer's application. Hardware-specific tools may vary by firmware.","LCD Panel Studio — getting started",MessageBoxButton.OK,MessageBoxImage.Information);

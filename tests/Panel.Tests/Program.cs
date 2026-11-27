@@ -13,6 +13,12 @@ internal static class Program
     static void Throws(Action action) {try {action();}catch(ArgumentException){return;}catch(InvalidDataException){return;}catch(FormatException){return;}throw new Exception("Expected validation failure");}
     [STAThread] static void Main(string[] args)
     {
+        if(args.FirstOrDefault()=="--pack"&&args.Length==2) {
+            string root=Path.Combine(Path.GetTempPath(),"PanelActualPackTest-"+Guid.NewGuid().ToString("N"));
+            try {Console.WriteLine($"Verified artwork archive: {ArtworkPack.Install(args[1],root)} assets");}
+            finally {if(Directory.Exists(root))Directory.Delete(root,true);}return;
+        }
+        DownloadChecks.Run(Check,(ok,message)=>Assert(ok,message));
         if(args.FirstOrDefault()=="--asset"&&args.Length==2) {
             var art=RenderService.Media(args[1],96,20,0,false);var original=File.ReadAllBytes(args[1]);
             Assert(art.UsesOriginalGif&&art.Resource().SequenceEqual(original));

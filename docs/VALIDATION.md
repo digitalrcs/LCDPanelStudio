@@ -48,3 +48,7 @@ The downloaded 75-frame eye animation 47182.gif is 23,486 bytes. The former conv
 The physical panel acknowledged the complete 62,736-byte 37330.gif temporary transfer and final playback command. Visual appearance was not independently confirmed. This validates a transfer beyond the removed cutoff, not unlimited device memory or all files. No normal program slot was replaced.
 
 Local LM Studio drafted four regression cases; suggestions were adapted to executable checks. Its suggested 8 MB UI acceptance test was not treated as hardware-capacity evidence.
+
+## GitHub downloads and updates — v0.4.0
+
+Twenty automated checks pass, including stable-version ordering, release asset validation, checksum rejection, archive path traversal rejection, cancellation, and atomic artwork activation. The complete 843-item archive passed extraction and per-file checksum validation in an isolated temporary library. Existing library folders are preserved. The native application downloaded the public GitHub pack successfully, activated all 843 assets, and left the original manifest hash unchanged. The Updates dialog successfully queried GitHub and rejected the older published application version. Installer handoff is covered by post-release smoke verification.

@@ -10,11 +10,11 @@ An independent, English-language Windows 11 controller for compatible Bluetooth 
 
 ## Run
 
-Download and run [LCDPanelStudio-Setup-0.3.0.exe](https://github.com/digitalrcs/LCDPanelStudio/releases/download/v0.3.0/LCDPanelStudio-Setup-0.3.0.exe) to install for the current Windows user. The installer includes the .NET runtime, adds a Start menu shortcut, and offers an optional desktop shortcut. Uninstall through Windows Settings → Apps. Upgrading or uninstalling preserves your artwork library and saved projects. The installer is currently unsigned.
+Download and run [LCDPanelStudio-Setup-0.4.0.exe](https://github.com/digitalrcs/LCDPanelStudio/releases/download/v0.4.0/LCDPanelStudio-Setup-0.4.0.exe) to install for the current Windows user. The installer includes the .NET runtime, adds a Start menu shortcut, and offers an optional desktop shortcut. Uninstall through Windows Settings → Apps. Upgrading or uninstalling preserves your artwork library and saved projects. The installer is currently unsigned.
 
-Downloaded artwork is not bundled in the installer. Your existing local artwork library remains available.
+The artwork collection is available to everyone as a separate GitHub download. In the app, open **Artwork library → Download artwork**. No account is needed; the downloaded collection works offline. Your existing local artwork remains preserved.
 
-Open `artifacts/LCDPanelStudio-win-x64/LCDPanelStudio.exe`, or use the `LCD Panel Studio.lnk` shortcut in this folder. The portable distribution includes the .NET runtime: extract the entire ZIP before launching. No Android phone, account, internet connection, administrator privileges, or vendor server is needed for normal use.
+Open `artifacts/LCDPanelStudio-win-x64/LCDPanelStudio.exe`, or use the `LCD Panel Studio.lnk` shortcut in this folder. The portable distribution includes the .NET runtime: extract the entire ZIP before launching. No Android phone, account, administrator privileges, or vendor server is needed for normal editing and panel control. Internet access is used for GitHub artwork downloads and update checks.
 
 The PC needs a functioning Bluetooth Low Energy adapter. USB-C can remain connected to power the panel; display communication uses Bluetooth.
 
@@ -32,7 +32,8 @@ Temporary previews use the dedicated preview program and request 65,535 playback
 - Bluetooth discovery, connection, device dimensions, command acknowledgements, cancellation, and diagnostic logs.
 - Local text rendering with Windows fonts, foreground/background colors, bold text, and scrolling animations. Fonts do not need to be installed on the panel.
 - PNG, JPEG, BMP, and animated GIF import; fit, crop-to-fill, and stretch modes.
-- Offline artwork library with name/ID search, animated/still filters, thumbnail pages, and one-click loading into the image editor.
+- Downloadable artwork collection with name/ID search, animated/still filters, thumbnail pages, and one-click loading into the image editor.
+- Startup and manual application update checks, verified installer download, and design recovery after updating.
 - Local conversion of MP4 clips up to 15 seconds into 10 fps display animations. Uses Windows media codecs; audio is omitted. Choose fit mode before import. Formats/codecs unsupported by Windows cannot be imported.
 - Pixel drawing, stroke undo, and PNG export.
 - Embedded-artwork `.lcdpanel` projects for saving and reopening designs offline.
@@ -85,11 +86,24 @@ Microsoft API references used for the implementation: [Bluetooth GATT client](ht
 The app implements the observed protocol independently. The downloaded APK and its JavaScript are not executed or required by the desktop application, and are not included in the distribution.
 
 
-## Downloaded artwork library
+## Get the artwork collection
 
-Open **Artwork library**, search or filter, then click any artwork card. The Images & GIFs editor previews the selected animation; **Send image / animation** uses the existing Bluetooth workflow. Browsing is offline and does not change the panel.
+**In the app:** open **Artwork library → Download artwork**. The app downloads the 843-item collection from this public GitHub repository, verifies the archive and individual file checksums, and activates it only after installation succeeds. No GitHub login is required. Downloads can be cancelled; your previous collection stays available if a download fails. The collection has 809 animations and 34 still images for 96 × 20 panels.
 
-The artwork collection downloaded for this PC lives in `%LOCALAPPDATA%\LCDPanelStudio\Library\Artwork`. It is separate from the portable application ZIP and survives rebuilding or moving the application. **Open library folder** shows its files; **Refresh** reloads the manifest. To move your personal library to another PC, copy that folder to the same location under that user's LocalAppData.
+**Manual download:** get [LCDPanelStudio-Artwork-v1.zip](https://github.com/digitalrcs/LCDPanelStudio/releases/download/artwork-v1/LCDPanelStudio-Artwork-v1.zip), unzip it, click **Open library folder** in the application, and copy the archive contents into that folder (not an additional nested folder). Click **Refresh**. This also works with the older v0.3.0 app.
 
-The manifest records source URLs, original titles, author display names, dimensions, frame counts, and SHA-256 hashes. English vendor names are used when available; untranslated titles get neutral English labels and remain searchable by their original name or numeric ID. Artwork remains the property of its creators; redistribution permission has not been established, so vendor assets are not bundled in the app release. The local acquisition scripts and guest session are in ignored `research`, not the distribution.
+Files are cached under `%LOCALAPPDATA%\LCDPanelStudio\Library` on each user's own PC for offline browsing. New automatic packs are staged in separate folders and activated using `active-pack.txt`. Previously downloaded or manually added artwork folders are preserved. The application's uninstall does not remove this data.
 
+Click an artwork image to load it into the editor, then **Send image / animation**. Browsing and downloading artwork does not send anything to the panel.
+
+The collection contains third-party artwork. Original public source URLs, author display names, titles, dimensions, frame counts, and checksums are recorded in `manifest.json`; see `ATTRIBUTION.txt` in the archive. Artwork ownership remains with its creators. DigitalRCS does not claim ownership or creator endorsement.
+
+## Application updates
+
+The app checks the public GitHub releases endpoint on startup. **Updates → Check now** checks manually; the startup check can be disabled in that same window. Only newer stable application versions are offered, never artwork releases or prereleases. If offline or rate-limited, the app remains usable and you can retry later.
+
+**Install update** downloads the Windows installer and checks its size and SHA-256 against GitHub release metadata before launching it. It saves a recovery copy of your current design, closes the app, runs setup, and reopens the updated app with the design restored. Bluetooth must be reconnected after restart. A cancelled or failed download leaves the running app intact. Setup can still report Windows installation errors; the recovery copy remains available for the next launch.
+
+Installed copies are upgraded in place. Updating a portable copy installs and opens the normal per-user Windows version; the original portable folder is preserved. Both use the same artwork cache. The app and installer are currently unsigned; checksums verify integrity against the trusted GitHub repository, not an independent publisher signature.
+
+The recovery files are `%LOCALAPPDATA%\LCDPanelStudio\pending-update.lcdpanel` and, after successful recovery, `last-update-recovery.lcdpanel`. Your manually saved projects are not overwritten.

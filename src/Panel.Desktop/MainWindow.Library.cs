@@ -51,7 +51,7 @@ public partial class MainWindow
             LibraryCards.Children.Add(card);
         }
         LibraryPrevious.IsEnabled=libraryPage>0;LibraryNext.IsEnabled=libraryPage<pages-1;
-        LibraryStatus.Text=library.Count==0?"No downloaded artwork found. Open the library folder to inspect your local files.":matches.Count==0?"No matching artwork. Clear the search or change the filter.":$"{matches.Count:N0} matches · Page {libraryPage+1} of {pages} · {library.Count:N0} local assets";
+        LibraryStatus.Text=library.Count==0?"Your collection is empty. Click Download artwork to get the shared collection from GitHub.":matches.Count==0?"No matching artwork. Clear the search or change the filter.":$"{matches.Count:N0} matches · Page {libraryPage+1} of {pages} · {library.Count:N0} local assets";
         LibraryScroll.ScrollToTop();
     }
     void UseLibraryAsset(object sender,RoutedEventArgs e)

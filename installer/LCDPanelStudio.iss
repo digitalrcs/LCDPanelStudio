@@ -1,9 +1,10 @@
 #ifndef AppVersion
-  #define AppVersion "0.3.0"
+  #define AppVersion "0.4.0"
 #endif
 [Setup]
 AppId={{AE43EA8E-C99B-4C25-B107-1529599DC18E}
 AppName=LCD Panel Studio
+AppMutex=DigitalRCS.LCDPanelStudio
 AppVersion={#AppVersion}
 AppPublisher=DigitalRCS.com
 AppPublisherURL=https://digitalrcs.com
@@ -35,4 +36,12 @@ Name: "{userprograms}\DigitalRCS\LCD Panel Studio"; Filename: "{app}\LCDPanelStu
 Name: "{userdesktop}\LCD Panel Studio"; Filename: "{app}\LCDPanelStudio.exe"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\LCDPanelStudio.exe"; Description: "Open LCD Panel Studio"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\LCDPanelStudio.exe"; Description: "Open LCD Panel Studio"; Flags: nowait postinstall skipifsilent; Check: not IsAppUpdate
+
+Filename: "{app}\LCDPanelStudio.exe"; Parameters: "--resume-update"; Flags: nowait; Check: IsAppUpdate
+
+[Code]
+function IsAppUpdate: Boolean;
+begin
+  Result := ExpandConstant('{param:RESTARTAPP|0}') = '1';
+end;

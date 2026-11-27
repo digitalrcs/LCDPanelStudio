@@ -16,13 +16,26 @@ public sealed class LibraryAsset
     public int Width {get;set;}
     public int Height {get;set;}
     public int Frames {get;set;}
+    public string Sha256 {get;set;}="";
+    public string ThumbnailSha256 {get;set;}="";
     public string FullPath {get;set;}="";
     public string ThumbnailPath {get;set;}="";
     public string Detail=>$"{Width} × {Height} · {(Frames>1?$"Animated · {Frames} frames":"Still image")}";
 }
 public static class ArtworkLibrary
 {
-    public static string Folder=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"LCDPanelStudio","Library","Artwork");
+    public static string Folder {
+        get {
+            var root=ArtworkPack.LibraryRoot;var pointer=Path.Combine(root,"active-pack.txt");
+            if(System.IO.File.Exists(pointer)) {
+                string name=System.IO.File.ReadAllText(pointer).Trim();
+                if(System.Text.RegularExpressions.Regex.IsMatch(name,@"^pack-[0-9a-f]{32}$")) {
+                    string pack=Path.Combine(root,"Packs",name);if(Directory.Exists(pack))return pack;
+                }
+            }
+            return Path.Combine(root,"Artwork");
+        }
+    }
     public static IReadOnlyList<LibraryAsset> Load(string folder)
     {
         string manifest=Path.Combine(folder,"manifest.json");

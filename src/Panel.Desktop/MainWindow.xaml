@@ -3,7 +3,7 @@
   <Grid Margin="0,0,0,18"><Grid.ColumnDefinitions><ColumnDefinition Width="150"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
    <Image Source="Assets/DigitalRCSLogo.png" Width="140" Height="79" Stretch="Uniform" ToolTip="DigitalRCS.com" AutomationProperties.Name="DigitalRCS.com logo"/>
    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="14,0,10,0"><TextBlock Text="LCD PANEL STUDIO" FontSize="24" FontWeight="SemiBold"/><TextBlock Text="DigitalRCS.com • Windows edition" Foreground="{StaticResource Muted}" Margin="0,5,0,0"/></StackPanel>
-   <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"><Button Content="Open project" Click="OpenProject"/><Button Content="Save project" Click="SaveProject"/><Button Content="Help" Click="ShowHelp"/></StackPanel>
+   <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"><Button Content="Open project" Click="OpenProject"/><Button Content="Save project" Click="SaveProject"/><Button Content="Help" Click="ShowHelp"/><Button x:Name="UpdatesButton" Content="Updates" Click="ShowUpdates"/></StackPanel>
   </Grid>
   <Grid Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition Width="246"/><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
    <Border Background="{StaticResource Surface}" CornerRadius="10" Padding="18"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="ConnectionControls">
@@ -79,7 +79,7 @@
        <StackPanel><TextBlock Text="Your offline artwork collection" FontSize="21" FontWeight="SemiBold"/><TextBlock Text="Click any image to load it into the editor and preview its animation." Foreground="{StaticResource Muted}" Margin="0,6,0,12"/></StackPanel>
        <Grid Grid.Row="1" Margin="0,0,0,12"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="150"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBox x:Name="LibrarySearch" TextChanged="LibraryFilterChanged" ToolTip="Search artwork by name or ID" Margin="0,0,10,0"/><ComboBox x:Name="LibraryKind" Grid.Column="1" SelectedIndex="0" SelectionChanged="LibraryFilterChanged"><ComboBoxItem Content="All artwork"/><ComboBoxItem Content="Animated"/><ComboBoxItem Content="Still images"/></ComboBox><Button Grid.Column="2" Content="Refresh" Click="ReloadLibrary" Margin="10,0,0,0"/></Grid>
        <ScrollViewer x:Name="LibraryScroll" Grid.Row="2" VerticalScrollBarVisibility="Auto"><WrapPanel x:Name="LibraryCards"/></ScrollViewer>
-       <StackPanel Grid.Row="3"><TextBlock x:Name="LibraryStatus" Margin="0,8"/><WrapPanel><Button x:Name="LibraryPrevious" Content="← Previous" Click="PreviousLibraryPage"/><Button x:Name="LibraryNext" Content="Next →" Click="NextLibraryPage"/><Button Content="Open library folder" Click="OpenLibraryFolder"/></WrapPanel></StackPanel>
+       <StackPanel Grid.Row="3"><TextBlock x:Name="LibraryStatus" Margin="0,8"/><WrapPanel><Button x:Name="LibraryPrevious" Content="← Previous" Click="PreviousLibraryPage"/><Button x:Name="LibraryNext" Content="Next →" Click="NextLibraryPage"/><Button Content="Download artwork" Click="DownloadArtwork" Style="{StaticResource Primary}"/><Button Content="Open library folder" Click="OpenLibraryFolder"/></WrapPanel></StackPanel>
       </Grid></TabItem>
       </TabControl>
    </Grid>
