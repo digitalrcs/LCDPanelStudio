@@ -39,7 +39,7 @@ public partial class MainWindow : Window
         client.Log+=line=>Dispatcher.BeginInvoke(()=>AppendLog(line));
         client.Disconnected+=()=>Dispatcher.BeginInvoke(()=> {ConnectionLabel.Text="Disconnected";Status.Text="Panel disconnected. Check power and reconnect.";});
         ready=true;UpdatePreview();ReloadLibrary(null,null);Loaded+=StartOnlineServices;
-        AppendLog("LCD Panel Studio 0.4.0 — Windows Bluetooth controller");
+        AppendLog("LCD Panel Studio 0.4.1 — Windows Bluetooth controller");
     }
     void AppendLog(string line) {
         log.AppendLine($"{DateTime.Now:HH:mm:ss}  {line}");

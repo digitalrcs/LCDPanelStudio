@@ -10,7 +10,7 @@ An independent, English-language Windows 11 controller for compatible Bluetooth 
 
 ## Run
 
-Download and run [LCDPanelStudio-Setup-0.4.0.exe](https://github.com/digitalrcs/LCDPanelStudio/releases/download/v0.4.0/LCDPanelStudio-Setup-0.4.0.exe) to install for the current Windows user. The installer includes the .NET runtime, adds a Start menu shortcut, and offers an optional desktop shortcut. Uninstall through Windows Settings → Apps. Upgrading or uninstalling preserves your artwork library and saved projects. The installer is currently unsigned.
+Download and run [LCDPanelStudio-Setup-0.4.1.exe](https://github.com/digitalrcs/LCDPanelStudio/releases/download/v0.4.1/LCDPanelStudio-Setup-0.4.1.exe) to install for the current Windows user. The installer includes the .NET runtime, adds a Start menu shortcut, and offers an optional desktop shortcut. Uninstall through Windows Settings → Apps. Upgrading or uninstalling preserves your artwork library and saved projects. The installer is currently unsigned.
 
 The artwork collection is available to everyone as a separate GitHub download. In the app, open **Artwork library → Download artwork**. No account is needed; the downloaded collection works offline. Your existing local artwork remains preserved.
 
