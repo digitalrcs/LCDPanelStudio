@@ -11,7 +11,7 @@
 | **Windows 11 PC** | **[LCD Panel Studio for Windows](https://github.com/digitalrcs/LCDPanelStudio)** — this repository | [Windows installer / portable releases](https://github.com/digitalrcs/LCDPanelStudio/releases) |
 | **Android phone / tablet** | [LCD Panel Studio Android](https://github.com/digitalrcs/LCDPanelStudioAndroid) | [Android APK releases](https://github.com/digitalrcs/LCDPanelStudioAndroid/releases) |
 
-The Android app is a separate native application for programming compatible panels directly from a phone. Its first release is a preview; Android-to-panel transfers still need physical-phone validation. Only one app should connect to a panel at a time. PNG and panel-sized GIF files can be shared; Windows `.lcdpanel` projects and Android saved designs are not interchangeable.
+The [Android app](https://github.com/digitalrcs/LCDPanelStudioAndroid) programs compatible panels directly from a phone. Android 0.2 adds app update checks/downloads, per-letter colors, the same downloadable artwork library, GIF resizing, and short-video conversion. It also imports/exports `.lcdpanel` projects containing text, letter colors, drawings, and embedded images/GIFs; fonts are substituted between operating systems, and embedded Windows video projects must first be converted to GIF. Android remains a preview pending physical-phone/panel validation. Only one app should connect to a panel at a time.
 
 This repository contains the Windows application.
 
